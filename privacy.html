@@ -126,11 +126,12 @@
         <li><code>storage</code>: Used locally via <code>chrome.storage.local</code> to remember your Pro activation status, custom max review count preference, and free-tier quota counters on your device.</li>
         <li><code>downloads</code>: Used strictly to save your exported CSV, JSON, or ZIP files to your computer.</li>
         <li><code>*://*.etsy.com/*</code> host permission: Allows the content script to read publicly visible review elements on Etsy product listing pages you visit.</li>
+        <li><code>https://api.gumroad.com/*</code> host permission: Used strictly when you click "Activate" to verify a Pro license key directly against Gumroad's official API.</li>
       </ul>
 
-      <h2>3. Pro License Activation (Lemon Squeezy)</h2>
+      <h2>3. Pro License Activation (Gumroad)</h2>
       <p>
-        If you choose to purchase and activate a Pro license, the license key you enter is sent directly from your browser to Lemon Squeezy's official activation endpoint (<code>https://api.lemonsqueezy.com/v1/licenses/activate</code>) solely to verify validity. Payment processing and billing details are handled entirely by Lemon Squeezy as Merchant of Record, subject to the <a href="https://www.lemonsqueezy.com/privacy" target="_blank" rel="noopener noreferrer">Lemon Squeezy Privacy Policy</a>. We never see or store your payment card details.
+        If you choose to purchase and activate a Pro license, the license key you enter is sent directly from your browser to Gumroad's official license verification endpoint (<code>https://api.gumroad.com/v2/licenses/verify</code>) solely to verify validity. Payment processing and billing details are handled entirely by Gumroad, subject to the <a href="https://gumroad.com/privacy" target="_blank" rel="noopener noreferrer">Gumroad Privacy Policy</a>. We never see or store your payment card details.
       </p>
 
       <h2>4. Data Retention &amp; Removal</h2>
