@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Etsy Review Exporter — Local-Only Chrome Extension</title>
+  <meta name="description" content="Export Etsy product reviews to Excel-ready CSV, structured JSON, and buyer photo ZIP archives locally in Chrome with zero login and safe human-like pacing." />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #f1641e;
+      --accent-dark: #d95412;
+      --pro-bg: #ecfdf5;
+      --pro-text: #047857;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navigation */
+    header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .logo-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #f67b34, #e55312);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #fff4ed;
+      color: #c2410c;
+      border: 1px solid #fed7aa;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(30px, 5vw, 44px);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      max-width: 740px;
+      margin: 0 auto 18px;
+    }
+
+    .subtitle {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 620px;
+      margin: 0 auto 30px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: #cbd5e1;
+      background: #f9fafb;
+    }
+
+    .trust-note {
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Sections */
+    section {
+      padding: 48px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .section-head h2 {
+      font-size: 26px;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .pricing-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pricing-card.featured {
+      border: 2px solid var(--accent);
+      box-shadow: 0 8px 24px rgba(241, 100, 30, 0.08);
+    }
+
+    .plan-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .tag-free {
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+
+    .tag-pro {
+      background: var(--pro-bg);
+      color: var(--pro-text);
+    }
+
+    .price {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .price span {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .feature-list {
+      list-style: none;
+      margin: 18px 0 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .feature-list li::before {
+      content: "✓ ";
+      color: #059669;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    /* Policy & Support */
+    .policy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 28px 0;
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="logo-badge" aria-hidden="true">★</span>
+        <span>Etsy Review Exporter</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#refund">Refund Policy</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="#support">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="pill">Chrome Extension · Manifest V3 · 100% Local</div>
+        <h1>Export Etsy Product Reviews Safely — Zero Login, Zero Servers</h1>
+        <p class="subtitle">
+          Extract buyer reviews, star ratings, dates, product variations, and high-resolution customer photos directly inside Chrome. Built for e-commerce research and product analysis with human-like pacing.
+        </p>
+        <div class="cta-row">
+          <a href="#pricing" class="btn btn-primary">View Free &amp; Pro Plans</a>
+          <a href="privacy.html" class="btn btn-secondary">Read Privacy Policy</a>
+        </div>
+        <p class="trust-note">
+          Runs 100% locally in your browser · No Google OAuth · No account credentials collected
+        </p>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Designed for Safety, Privacy &amp; Clean Data</h2>
+          <p>Everything runs strictly in your local browser with minimal Chrome permissions.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3>Human-Like Safe Pagination</h3>
+            <p>
+              Reads rendered reviews directly from the page DOM with randomized 1.5s–3.5s delays, automatic 10-page cooldowns, and instant auto-pause if verification appears.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>Excel-Ready CSV &amp; JSON</h3>
+            <p>
+              Exports clean UTF-8 BOM CSV files (properly escaped for Microsoft Excel and Google Sheets) plus structured JSON for spreadsheets, AI analysis, and research workflows.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>One-Click Buyer Photo ZIP</h3>
+            <p>
+              Pro unlocks full high-resolution buyer photo URLs and local client-side ZIP packaging, downloading customer review photos into a single archive named by listing ID.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>Zero Login &amp; Minimal Permissions</h3>
+            <p>
+              Requests only <code>activeTab</code>, <code>storage</code>, and <code>downloads</code>. No background tracking, no remote scraping servers, and zero personal data collection.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>Clean Variation Parsing</h3>
+            <p>
+              Accurately separates reviewer names, 1–5 star ratings, review dates, review text, and purchased variations (such as Color and Size) into structured columns.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>One-Time Lifetime License</h3>
+            <p>
+              Start free with zero sign-up required. Upgrade once via Lemon Squeezy to receive a license key that unlocks unlimited exports forever—no recurring subscriptions.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <h2>Simple, Transparent Pricing</h2>
+          <p>Try it free first. Upgrade once when you need unlimited exports and buyer photos.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="pricing-card">
+            <div>
+              <span class="plan-tag tag-free">Free</span>
+              <div class="price">$0 <span>forever</span></div>
+              <p style="font-size: 14px; color: var(--muted);">Great for quick checks and testing the workflow.</p>
+              <ul class="feature-list">
+                <li>Up to 20 reviews per listing (50/day total)</li>
+                <li>Safe local DOM pagination &amp; auto-pause</li>
+                <li>Excel-ready CSV export (UTF-8 BOM)</li>
+                <li>Clean variation &amp; rating extraction</li>
+                <li>Zero login required</li>
+              </ul>
+            </div>
+            <a href="#support" class="btn btn-secondary">Install via Chrome Web Store</a>
+          </div>
+
+          <div class="pricing-card featured">
+            <div>
+              <span class="plan-tag tag-pro">Pro Lifetime</span>
+              <div class="price">One-Time <span>no subscription</span></div>
+              <p style="font-size: 14px; color: var(--muted);">Full research toolkit unlocked with a single license key.</p>
+              <ul class="feature-list">
+                <li>Unlimited reviews per listing &amp; per day</li>
+                <li>Custom max review limit per run</li>
+                <li>CSV export with full HD buyer photo URLs</li>
+                <li>Structured JSON export</li>
+                <li>One-click Buyer Photos ZIP download</li>
+                <li>Instant license key delivery via Lemon Squeezy</li>
+              </ul>
+            </div>
+            <a href="#support" class="btn btn-primary">Activate Pro Inside Extension</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="refund">
+      <div class="container">
+        <div class="policy-grid">
+          <div class="card">
+            <h3>Refund Policy</h3>
+            <p style="margin-bottom: 8px;">
+              Because Etsy Review Exporter offers a free tier to verify functionality before purchasing, please test the extension on your Chrome browser first.
+            </p>
+            <p>
+              If you experience a technical issue with a Pro license that we cannot resolve within 7 days of purchase, email
+              <a href="mailto:lkhao1310@gmail.com">lkhao1310@gmail.com</a> with your Lemon Squeezy order number and we will issue a full refund.
+            </p>
+          </div>
+
+          <div class="card" id="support">
+            <h3>Contact &amp; Support</h3>
+            <p style="margin-bottom: 8px;">
+              Need help with license activation, feature requests, or bug reports? Reach out directly by email:
+            </p>
+            <p style="margin-bottom: 8px;">
+              <strong>Support Email:</strong> <a href="mailto:lkhao1310@gmail.com">lkhao1310@gmail.com</a>
+            </p>
+            <p style="font-size: 12.5px; color: var(--muted);">
+              Disclaimer: Etsy Review Exporter is an independent browser utility and is not affiliated with, endorsed by, or sponsored by Etsy, Inc.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 Etsy Review Exporter. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="#refund">Refund Policy</a>
+        <a href="mailto:lkhao1310@gmail.com">lkhao1310@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Etsy Review Exporter</title>
+  <meta name="description" content="Privacy Policy for the Etsy Review Exporter Chrome extension. Zero data collection, 100% local processing." />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #f1641e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    h1 {
+      font-size: 28px;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .updated {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin: 24px 0 8px;
+    }
+
+    p, li {
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    ul {
+      padding-left: 20px;
+      margin: 8px 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    code {
+      background: #f3f4f6;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    a {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back-link" href="index.html">← Back to Etsy Review Exporter</a>
+
+    <article>
+      <h1>Privacy Policy</h1>
+      <p class="updated">Last updated: December 8, 2026</p>
+
+      <p>
+        <strong>Etsy Review Exporter</strong> is built with a privacy-first, local-only architecture. We do not collect, store, sell, or transmit your personal information, browsing history, or exported review data to any server.
+      </p>
+
+      <h2>1. Data Collection &amp; Local Processing</h2>
+      <ul>
+        <li><strong>No Personal Data Collected:</strong> The extension requires zero user login and never requests Google OAuth or Etsy account credentials.</li>
+        <li><strong>100% Local Extraction:</strong> All review reading, CSV/JSON formatting, and buyer photo ZIP packaging take place exclusively inside your local Chrome browser.</li>
+        <li><strong>No Analytics or Tracking:</strong> We do not use cookies, telemetry, crash trackers, or third-party advertising SDKs.</li>
+      </ul>
+
+      <h2>2. Browser Permissions Explained</h2>
+      <p>The extension requests only the minimum Chrome Manifest V3 permissions required to function:</p>
+      <ul>
+        <li><code>activeTab</code>: Used solely to read the active Etsy listing page when you open the extension popup and trigger an export.</li>
+        <li><code>storage</code>: Used locally via <code>chrome.storage.local</code> to remember your Pro activation status, custom max review count preference, and free-tier quota counters on your device.</li>
+        <li><code>downloads</code>: Used strictly to save your exported CSV, JSON, or ZIP files to your computer.</li>
+        <li><code>*://*.etsy.com/*</code> host permission: Allows the content script to read publicly visible review elements on Etsy product listing pages you visit.</li>
+      </ul>
+
+      <h2>3. Pro License Activation (Lemon Squeezy)</h2>
+      <p>
+        If you choose to purchase and activate a Pro license, the license key you enter is sent directly from your browser to Lemon Squeezy's official activation endpoint (<code>https://api.lemonsqueezy.com/v1/licenses/activate</code>) solely to verify validity. Payment processing and billing details are handled entirely by Lemon Squeezy as Merchant of Record, subject to the <a href="https://www.lemonsqueezy.com/privacy" target="_blank" rel="noopener noreferrer">Lemon Squeezy Privacy Policy</a>. We never see or store your payment card details.
+      </p>
+
+      <h2>4. Data Retention &amp; Removal</h2>
+      <p>
+        All extension preferences and license states are stored exclusively in your browser's local storage. Uninstalling the extension immediately removes all locally stored extension data from Chrome.
+      </p>
+
+      <h2>5. Policy Updates</h2>
+      <p>
+        We may update this Privacy Policy if extension functionality changes. Any updates will be published on this page with a revised "Last updated" date.
+      </p>
+
+      <h2>6. Contact Us</h2>
+      <p>
+        If you have any questions about this Privacy Policy or the Etsy Review Exporter extension, please contact us at
+        <a href="mailto:lkhao1310@gmail.com">lkhao1310@gmail.com</a>.
+      </p>
+    </article>
+  </div>
+</body>
+</html>
